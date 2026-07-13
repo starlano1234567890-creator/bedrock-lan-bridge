@@ -1,0 +1,33 @@
+# =====================================================================
+# OPTIONAL: Fortgeschritten - eigene IP fuer die Bridge via macvlan
+# ---------------------------------------------------------------------
+# Nur noetig, wenn du willst, dass die Bridge unter einer eigenen
+# LAN-IP erscheint (z.B. weil du zwei Bedrock-Server nebeneinander
+# betreibst und beide unter Port 19132 anbieten willst).
+# Ohne macvlan reicht dir die normale docker-compose.yml komplett.
+# =====================================================================
+
+services:
+  bedrock-lan-bridge:
+    image: DEIN_DOCKERHUB_USER/bedrock-lan-bridge:latest
+    container_name: bedrock-lan-bridge
+    restart: unless-stopped
+    environment:
+      TARGET_IP: "192.168.1.100"
+      TARGET_PORT: "19132"
+      PRIMARY_PORT: "19132"
+      FALLBACK_PORT: "19150"
+      MOTD: "LAN Bridge"
+    networks:
+      lan_bridge_net:
+        ipv4_address: 192.168.1.240   # <- freie IP in deinem LAN
+
+networks:
+  lan_bridge_net:
+    driver: macvlan
+    driver_opts:
+      parent: eth0                     # Interface deiner NAS (ovs_eth0 auf DSM7)
+    ipam:
+      config:
+        - subnet: 192.168.1.0/24       # <- dein LAN
+          gateway: 192.168.1.1         # <- dein Router

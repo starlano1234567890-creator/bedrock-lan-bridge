@@ -1,0 +1,38 @@
+# =====================================================================
+# bedrock-lan-bridge  --  Synology Plug-and-Play
+# ---------------------------------------------------------------------
+# Der Nutzer muss nur EINE Zeile aendern:  TARGET_IP.
+# Alles andere ist so vorkonfiguriert, dass die Bridge auf einer
+# Synology NAS sofort laeuft - auch dann, wenn dort bereits ein
+# Minecraft-Bedrock-Server auf Port 19132 laeuft.
+# =====================================================================
+
+services:
+  bedrock-lan-bridge:
+    image: DEIN_DOCKERHUB_USER/bedrock-lan-bridge:latest
+    container_name: bedrock-lan-bridge
+    restart: unless-stopped
+
+    # -----------------------------------------------------------------
+    # WICHTIG: host-Networking ist Pflicht.
+    # UDP-Broadcasts (255.255.255.255) und die LAN-Discovery
+    # funktionieren NUR im Host-Netzwerk zuverlaessig.
+    # Auf Synology DSM 7 einfach "Verwenden Sie dasselbe Netzwerk wie
+    # der Docker Host" aktivieren.
+    # -----------------------------------------------------------------
+    network_mode: host
+
+    environment:
+      # ============ NUR DAS HIER MUSST DU AENDERN ============
+      TARGET_IP: "192.168.1.100"        # <- IP deines echten Bedrock-Servers
+
+      # ============ Rest ist optional ========================
+      TARGET_PORT: "19132"              # Port des echten Bedrock-Servers
+      PRIMARY_PORT: "19132"             # bevorzugt (LAN-Discovery-Port)
+      FALLBACK_PORT: "19150"            # wird nur benutzt, falls 19132 belegt
+      MOTD: "LAN Bridge"
+      SUB_MOTD: "Bedrock"
+      ANNOUNCE_MS: "1000"
+
+    # Kein "ports:" noetig - dank network_mode: host bindet die Bridge
+    # selbst auf 19132 (bzw. Fallback 19150).
